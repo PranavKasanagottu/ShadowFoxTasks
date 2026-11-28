@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car Price Predictor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f3f4f6; margin: 0;
+           display: flex; justify-content: center; padding: 32px 16px; }
+    .card { background: #fff; padding: 28px; border-radius: 12px; width: 100%;
+            max-width: 420px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    h1 { margin-top: 0; font-size: 1.4rem; }
+    label { display: block; margin: 14px 0 4px; font-size: .9rem; color: #374151; }
+    input, select { width: 100%; padding: 9px; border: 1px solid #d1d5db;
+                    border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    button { margin-top: 20px; width: 100%; padding: 11px; background: #2563eb;
+             color: #fff; border: 0; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .result { margin-top: 20px; padding: 14px; background: #ecfdf5; color: #065f46;
+              border-radius: 8px; font-size: 1.1rem; text-align: center; }
+    .error { margin-top: 20px; padding: 14px; background: #fef2f2; color: #991b1b;
+             border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Used Car Price Predictor</h1>
+    <form action="/predict" method="post">
+      <label>Present (showroom) price, in lakhs</label>
+      <input type="number" step="0.01" min="0" name="present_price"
+             value="{{ form.get('present_price', '') }}" required>
+
+      <label>Year of purchase</label>
+      <input type="number" min="1990" max="2026" name="year"
+             value="{{ form.get('year', '') }}" required>
+
+      <label>Kilometres driven</label>
+      <input type="number" min="0" name="kms_driven"
+             value="{{ form.get('kms_driven', '') }}" required>
+
+      <label>Previous owners</label>
+      <select name="owner">
+        {% for o in [0, 1, 2, 3] %}
+        <option value="{{ o }}" {{ 'selected' if form.get('owner') == o|string }}>{{ o }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Fuel type</label>
+      <select name="fuel_type">
+        {% for v in ['Petrol', 'Diesel', 'CNG'] %}
+        <option {{ 'selected' if form.get('fuel_type') == v }}>{{ v }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Seller type</label>
+      <select name="seller_type">
+        {% for v in ['Dealer', 'Individual'] %}
+        <option {{ 'selected' if form.get('seller_type') == v }}>{{ v }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Transmission</label>
+      <select name="transmission">
+        {% for v in ['Manual', 'Automatic'] %}
+        <option {{ 'selected' if form.get('transmission') == v }}>{{ v }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit">Predict price</button>
+    </form>
+
+    {% if prediction is not none %}
+      <div class="result">Estimated selling price: <b>₹ {{ prediction }} lakhs</b></div>
+    {% endif %}
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+  </div>
+</body>
+</html>
